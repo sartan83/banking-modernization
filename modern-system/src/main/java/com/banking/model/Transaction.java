@@ -1,7 +1,10 @@
 package com.banking.model;
 
+import com.banking.model.enums.AmountAction;
+import com.banking.model.enums.TransactionStatus;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -13,31 +16,39 @@ public class Transaction {
     @Column(name = "tranid", unique = true, nullable = false)
     private int transactionId;
 
-    @Column(name = "fromactno", unique = false, nullable = false)
+    @Column(name = "fromactno", nullable = false)
     private String fromAccountNumber;
 
-    @Column(name = "toactno", unique = false, nullable = false)
+    @Column(name = "toactno", nullable = false)
     private String toAccountNumber;
 
-    @Column(name = "trandate", unique = false, nullable = false)
+    @Column(name = "trandate", nullable = false)
     private LocalDateTime transactionDate;
 
-    @Column(name = "trandesc", unique = false, nullable = true)
+    @Column(name = "trandesc")
     private String transactionDescription;
 
-    @Column(name = "transtatus", unique = false, nullable = false)
-    private String transactionStatus;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transtatus", nullable = false)
+    private TransactionStatus transactionStatus;
 
-    @Column(unique = false, nullable = true)
+    @Column
     private String remark;
 
-    @Column(unique = false, nullable = false)
-    private double amount;
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal amount;
 
-    @Column(name = "amountaction", unique = false, nullable = false)
-    private String amountAction;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "amountaction", nullable = false)
+    private AmountAction amountAction;
 
-    public Transaction(int transactionId, String fromAccountNumber, String toAccountNumber, LocalDateTime transactionDate, String transactionDescription, String transactionStatus, String remark, double amount, String amountAction) {
+    public Transaction() {
+    }
+
+    public Transaction(int transactionId, String fromAccountNumber, String toAccountNumber,
+                       LocalDateTime transactionDate, String transactionDescription,
+                       TransactionStatus transactionStatus, String remark,
+                       BigDecimal amount, AmountAction amountAction) {
         this.transactionId = transactionId;
         this.fromAccountNumber = fromAccountNumber;
         this.toAccountNumber = toAccountNumber;
@@ -47,10 +58,6 @@ public class Transaction {
         this.remark = remark;
         this.amount = amount;
         this.amountAction = amountAction;
-    }
-
-    public Transaction() {
-
     }
 
     public int getTransactionId() {
@@ -93,11 +100,11 @@ public class Transaction {
         this.transactionDescription = transactionDescription;
     }
 
-    public String getTransactionStatus() {
+    public TransactionStatus getTransactionStatus() {
         return transactionStatus;
     }
 
-    public void setTransactionStatus(String transactionStatus) {
+    public void setTransactionStatus(TransactionStatus transactionStatus) {
         this.transactionStatus = transactionStatus;
     }
 
@@ -109,19 +116,19 @@ public class Transaction {
         this.remark = remark;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 
-    public String getAmountAction() {
+    public AmountAction getAmountAction() {
         return amountAction;
     }
 
-    public void setAmountAction(String amountAction) {
+    public void setAmountAction(AmountAction amountAction) {
         this.amountAction = amountAction;
     }
 }
