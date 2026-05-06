@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "customer")
 public class Customer {
@@ -31,8 +33,8 @@ public class Customer {
     @Column(unique = false, nullable = true)
     private String gender;
 
-    @Column(unique = false, nullable = false)
-    private double balance;
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal balance;
 
     @Column(name = "addressline1", unique = false, nullable = true)
     private String addressLine1;
@@ -52,7 +54,7 @@ public class Customer {
     public Customer() {
     }
 
-    public Customer(String actno, String fname, String lname, String dob, String userid, String pword, String gender, double balance, String addressline1, String addressline2, String city, String state, int zip) {
+    public Customer(String actno, String fname, String lname, String dob, String userid, String pword, String gender, BigDecimal balance, String addressline1, String addressline2, String city, String state, int zip) {
         this.accountNumber = actno;
         this.firstName = fname;
         this.lastName = lname;
@@ -124,11 +126,11 @@ public class Customer {
         this.gender = gender;
     }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
-    public void setBalance(double balance) {
+    public void setBalance(BigDecimal balance) {
         this.balance = balance;
     }
 

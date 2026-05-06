@@ -3,15 +3,13 @@ package com.banking.controller;
 import com.banking.dto.transaction.BankerTransactionDTO;
 import com.banking.dto.transaction.CustomerTransactionDTO;
 import com.banking.dto.transaction.NewTransactionDTO;
+import com.banking.exception.AccountNotFoundException;
 import com.banking.exception.InsufficientFundsException;
+import com.banking.exception.InvalidTransferException;
 import com.banking.model.Transaction;
-import com.banking.repository.BankerRepository;
-import com.banking.repository.CustomerRepository;
-import com.banking.repository.TransactionRepository;
 import com.banking.security.BankingUserDetails;
 import com.banking.service.TransactionService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -27,17 +25,11 @@ import java.util.List;
 @RequestMapping("/transactions")
 public class TransactionController {
 
-    @Autowired
-    TransactionRepository transactionRepository;
+    private final TransactionService transactionService;
 
-    @Autowired
-    CustomerRepository customerRepository;
-
-    @Autowired
-    BankerRepository bankerRepository;
-
-    @Autowired
-    TransactionService transactionService;
+    public TransactionController(TransactionService transactionService) {
+        this.transactionService = transactionService;
+    }
 
     @GetMapping("/customer")
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -62,7 +54,7 @@ public class TransactionController {
         List<BankerTransactionDTO> bankerTransactionDTOS = transactionService.getBankerTransactions();
         model.addAttribute("transactions", bankerTransactionDTOS);
 
-        return"transactions/banker-transactions";
+        return "transactions/banker-transactions";
     }
 
     @GetMapping("/transfer-{type}")
@@ -70,7 +62,6 @@ public class TransactionController {
     public String showTransferForm(Authentication authentication,
                                    Model model,
                                    @PathVariable String type) {
-        // Validate type
         if (!type.equals("within") && !type.equals("external")) {
             return "redirect:/dashboard";
         }
@@ -93,7 +84,6 @@ public class TransactionController {
         return "transactions/transfer";
     }
 
-
     @PostMapping("/transfer-{type}")
     @PreAuthorize("hasRole('CUSTOMER')")
     public String processTransfer(Authentication authentication,
@@ -104,9 +94,7 @@ public class TransactionController {
                                   RedirectAttributes redirectAttributes) {
         BankingUserDetails userDetails = (BankingUserDetails) authentication.getPrincipal();
 
-        // Check for validation errors
         if (bindingResult.hasErrors()) {
-            // Collect error messages
             StringBuilder fieldErrorMessages = new StringBuilder();
             for (FieldError error : bindingResult.getFieldErrors()) {
                 fieldErrorMessages.append(error.getDefaultMessage()).append(" ");
@@ -115,7 +103,6 @@ public class TransactionController {
             return "redirect:/transactions/transfer-" + type;
         }
 
-        // Validate type
         if (!type.equals("within") && !type.equals("external")) {
             return "redirect:/dashboard";
         }
@@ -132,8 +119,10 @@ public class TransactionController {
                         "Transfer request submitted! Awaiting approval");
             }
             redirectAttributes.addFlashAttribute("transactionId", transaction.getTransactionId());
-        } catch (InsufficientFundsException e){
+        } catch (InsufficientFundsException e) {
             redirectAttributes.addFlashAttribute("errorMessageOverdraft", e.getMessage());
+        } catch (InvalidTransferException | AccountNotFoundException e) {
+            redirectAttributes.addFlashAttribute("fieldErrorMessages", e.getMessage());
         }
 
         return "redirect:/transactions/transfer-" + type;
