@@ -13,4 +13,18 @@ public enum AmountAction {
     public String getValue() {
         return value;
     }
+
+    @Override
+    public String toString() {
+        return value;
+    }
+
+    public static AmountAction fromValue(String value) {
+        for (AmountAction action : values()) {
+            if (action.value.equalsIgnoreCase(value)) {
+                return action;
+            }
+        }
+        throw new IllegalArgumentException("Unknown amount action: " + value);
+    }
 }

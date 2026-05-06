@@ -1,5 +1,7 @@
 package com.banking.model;
 
+import com.banking.model.converter.AmountActionConverter;
+import com.banking.model.converter.TransactionStatusConverter;
 import com.banking.model.enums.AmountAction;
 import com.banking.model.enums.TransactionStatus;
 import jakarta.persistence.*;
@@ -28,7 +30,7 @@ public class Transaction {
     @Column(name = "trandesc")
     private String transactionDescription;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = TransactionStatusConverter.class)
     @Column(name = "transtatus", nullable = false)
     private TransactionStatus transactionStatus;
 
@@ -38,7 +40,7 @@ public class Transaction {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = AmountActionConverter.class)
     @Column(name = "amountaction", nullable = false)
     private AmountAction amountAction;
 
